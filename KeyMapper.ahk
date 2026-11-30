@@ -806,9 +806,16 @@ ShowRuleDialog(index := 0, showIt := true, appOverride := "*") {
     dlg.Add("Text", "x14 y104 w520", "输出（按键/组合/鼠标键：RButton、^v、WheelDown；Send/SendText/Run 填内容）")
     toEdit := dlg.Add("Edit", "x14 y126 w500", index ? Rules[index].To : "")
 
-    dlg.Add("Text", "x14 y164 w120", "类型")
+    typeLabel := dlg.Add("Text", "x14 y164 w120", "类型")
     typeDD := dlg.Add("DropDownList", "x14 y186 w180", ["Remap", "Block", "SendText", "Send", "Action", "Run"])
     typeDD.Value := 1
+    typeHint := dlg.Add("Text", "x14 y188 w180 cGray", "Remap（按键/鼠标映射）")
+
+    advancedCB := dlg.Add("CheckBox", "x210 y164 w220", "高级类型（手动选择）")
+    enabledCB := dlg.Add("CheckBox", "x210 y186 w100", "启用")
+    enabledCB.Value := index ? (Rules[index].Enabled ? 1 : 0) : 1
+
+    advancedCB.Value := 0
     if index {
         switch Rules[index].Type {
             case "Block": typeDD.Value := 2
@@ -818,14 +825,16 @@ ShowRuleDialog(index := 0, showIt := true, appOverride := "*") {
             case "Run": typeDD.Value := 6
             default: typeDD.Value := 1
         }
+        if (Rules[index].Type != "Remap")
+            advancedCB.Value := 1
     }
 
-    enabledCB := dlg.Add("CheckBox", "x210 y186 w100", "启用")
-    enabledCB.Value := index ? (Rules[index].Enabled ? 1 : 0) : 1
+    advancedCB.OnEvent("Click", (*) => UpdateTypeVisibility(advancedCB, typeDD, typeLabel, typeHint))
+    UpdateTypeVisibility(advancedCB, typeDD, typeLabel, typeHint)
 
-    dlg.Add("Text", "x14 y220 w500 cGray", "提示：Action 的输出填内置动作名；Block 不需要输出。")
+    dlg.Add("Text", "x14 y220 w500 cGray", "不勾选“高级类型”时固定为 Remap；需要文本、屏蔽、动作或运行才勾选。")
 
-    dlg.Add("Button", "x330 y256 w80 h28", "保存").OnEvent("Click", (*) => SaveRuleDialog(dlg, index, app, fromEdit, toEdit, typeDD, enabledCB))
+    dlg.Add("Button", "x330 y256 w80 h28", "保存").OnEvent("Click", (*) => SaveRuleDialog(dlg, index, app, fromEdit, toEdit, typeDD, advancedCB, enabledCB))
     dlg.Add("Button", "x420 y256 w80 h28", "取消").OnEvent("Click", (*) => dlg.Destroy())
 
     if showIt
@@ -834,7 +843,14 @@ ShowRuleDialog(index := 0, showIt := true, appOverride := "*") {
         dlg.Destroy()
 }
 
-SaveRuleDialog(dlg, index, app, fromEdit, toEdit, typeDD, enabledCB, *) {
+UpdateTypeVisibility(advancedCB, typeDD, typeLabel, typeHint) {
+    showAdvanced := advancedCB.Value
+    typeLabel.Visible := showAdvanced
+    typeDD.Visible := showAdvanced
+    typeHint.Visible := !showAdvanced
+}
+
+SaveRuleDialog(dlg, index, app, fromEdit, toEdit, typeDD, advancedCB, enabledCB, *) {
     global Rules
 
     app := Trim(app)
@@ -842,7 +858,7 @@ SaveRuleDialog(dlg, index, app, fromEdit, toEdit, typeDD, enabledCB, *) {
         app := "*"
     from := Trim(fromEdit.Value)
     to := Trim(toEdit.Value)
-    type := typeDD.Text
+    type := advancedCB.Value ? typeDD.Text : "Remap"
 
     if (from = "") {
         MsgBox("输入不能为空。", "KeyMapper")
