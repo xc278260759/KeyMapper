@@ -373,7 +373,7 @@ HandlerDown(ruleIndex, *) {
         ; 键盘自动重复会再次触发 Down；同一规则按住期间只发一次 Down
         if !MouseDownState.Has(ruleIndex) {
             MouseDownState[ruleIndex] := true
-            Send "{" to " Down}"
+            SendInput "{Blind}{" to " Down}"
         }
     } else {
         Send NormalizeSendTarget(to)
@@ -406,7 +406,7 @@ HandlerUp(ruleIndex, *) {
         return
     if MouseDownState.Has(ruleIndex) {
         MouseDownState.Delete(ruleIndex)
-        Send "{" Trim(r.To) " Up}"
+        SendInput "{Blind}{" Trim(r.To) " Up}"
     }
 }
 
