@@ -68,11 +68,11 @@
 
 支持的鼠标名：`LButton`、`RButton`、`MButton`、`XButton1`、`XButton2`、`WheelUp`、`WheelDown`、`WheelLeft`、`WheelRight`。
 
-`*CapsLock` 前面的 `*` 是通配修饰符：按住 Shift/Ctrl/Alt 再按 CapsLock 也会触发右键映射，不会退回系统原生的“切换大小写”。`#CapsLock` 仍保留为 Win+CapsLock 切换大小写。
+`*CapsLock` 前面的 `*` 是通配修饰符：按住 Shift/Ctrl/Alt 再按 CapsLock 也会触发右键映射，不会退回系统原生的“切换大小写”。`#CapsLock` 仍保留为 Win+CapsLock 切换大小写。按住 CapsLock 时保持右键按下，不会因为键盘自动重复而连续触发右键。
 
 ## 类型
 
-- `Remap`：按键/鼠标替换。输出是鼠标键时会按“按下/抬起”成对发送，可以按住拖动。输出是单个特殊键（如 `F14`、`Insert`）时会自动补成 `{F14}`、`{Insert}`；写 `^v` 这类组合键保持原样。
+- `Remap`：按键/鼠标替换。输出是鼠标键时会按“按下/抬起”成对发送，可以按住拖动；键盘自动重复的多次 Down 会被过滤，按住只保持按下，不会连点。输出是单个特殊键（如 `F14`、`Insert`）时会自动补成 `{F14}`、`{Insert}`；写 `^v` 这类组合键保持原样。
 - `Block`：屏蔽输入。
 - `SendText`：原样发送一段文本，不解释 `{Enter}` 这类热键语法。
 - `Send`：按 AHK 的 `Send` 语法发送，可包含 `{RButton}`、`{Enter}`、`{Text}` 等。

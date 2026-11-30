@@ -12,6 +12,7 @@ global ConfigFile := A_ScriptDir "\KeyMapper.ini"
 global Rules := []
 global HotkeyErrors := []
 global HotkeyRegistry := Map()
+global MouseDownState := Map()
 global ProbeErrors := []
 global StartupEnabled := false
 global MainGui := ""
@@ -286,13 +287,14 @@ SaveConfig() {
 ; ============================================================
 
 BuildHotkeys() {
-    global Rules, HotkeyErrors, HotkeyRegistry
+    global Rules, HotkeyErrors, HotkeyRegistry, MouseDownState
 
     ; 先注销上一轮注册的热键
     for _, hk in HotkeyRegistry {
         try Hotkey(hk, "", "Off")
     }
     HotkeyRegistry := Map()
+    MouseDownState := Map()
     HotkeyErrors := []
     HotIf()
 
@@ -339,7 +341,7 @@ MakeAppCond(app) {
 }
 
 HandlerDown(ruleIndex, *) {
-    global Rules
+    global Rules, MouseDownState
     r := Rules[ruleIndex]
     if !r.Enabled
         return
@@ -368,7 +370,11 @@ HandlerDown(ruleIndex, *) {
     if IsWheel(to) {
         Send "{" to "}"
     } else if (IsMouseButton(to) && !IsWheel(r.From)) {
-        Send "{" to " Down}"
+        ; 键盘自动重复会再次触发 Down；同一规则按住期间只发一次 Down
+        if !MouseDownState.Has(ruleIndex) {
+            MouseDownState[ruleIndex] := true
+            Send "{" to " Down}"
+        }
     } else {
         Send NormalizeSendTarget(to)
     }
@@ -388,7 +394,7 @@ NormalizeSendTarget(to) {
 }
 
 HandlerUp(ruleIndex, *) {
-    global Rules
+    global Rules, MouseDownState
     r := Rules[ruleIndex]
     if !r.Enabled
         return
@@ -398,7 +404,10 @@ HandlerUp(ruleIndex, *) {
         return
     if IsWheel(r.From)
         return
-    Send "{" Trim(r.To) " Up}"
+    if MouseDownState.Has(ruleIndex) {
+        MouseDownState.Delete(ruleIndex)
+        Send "{" Trim(r.To) " Up}"
+    }
 }
 
 IsMouseButton(name) {
