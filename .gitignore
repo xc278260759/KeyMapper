@@ -1,0 +1,6 @@
+# 本地个人配置与运行产物，不提交
+KeyMapper.ini
+selftest.txt
+reloadtest.txt
+*.log
+*.tmp
