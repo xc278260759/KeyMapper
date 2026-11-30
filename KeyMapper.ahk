@@ -177,6 +177,9 @@ LoadConfig() {
     } else if (version < 3) {
         EnsureGameRules()
         SaveConfig()
+    } else if (version < 4) {
+        UpgradeCapsLockWildcard()
+        SaveConfig()
     }
 }
 
@@ -197,9 +200,17 @@ EnsureGameRules() {
         EnsureRule(r.App, r.From, r.To, r.Type)
 }
 
+UpgradeCapsLockWildcard() {
+    global Rules
+    for r in Rules {
+        if (r.App = "*" && r.From = "CapsLock" && r.To = "RButton" && r.Type = "Remap")
+            r.From := "*CapsLock"
+    }
+}
+
 BuiltinRuleList() {
     return [
-        {App: "*", From: "CapsLock", To: "RButton", Type: "Remap"},
+        {App: "*", From: "*CapsLock", To: "RButton", Type: "Remap"},
         {App: "*", From: "#CapsLock", To: "ToggleCaps", Type: "Action"},
 
         {App: "maya.exe", From: "!Left", To: "WheelDown", Type: "Remap"},
@@ -254,7 +265,7 @@ EnsureRule(app, from, to, type) {
 
 SaveConfig() {
     global Rules, ConfigFile, StartupEnabled
-    text := "[General]`nVersion=3`nCount=" Rules.Length "`nStartup=" (StartupEnabled ? "1" : "0") "`n`n"
+    text := "[General]`nVersion=4`nCount=" Rules.Length "`nStartup=" (StartupEnabled ? "1" : "0") "`n`n"
     for i, r in Rules {
         text .= "[Rule" i "]`n"
         text .= "Enabled=" (r.Enabled ? "1" : "0") "`n"

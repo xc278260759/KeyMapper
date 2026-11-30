@@ -1,4 +1,4 @@
-# KeyMapper 键鼠映射工具（v3）
+# KeyMapper 键鼠映射工具（v4）
 
 基于 AutoHotkey v2 的键鼠映射工具，按“应用”分组管理规则：一个应用下可以放多条映射，不再一行一个应用。
 
@@ -17,7 +17,7 @@
 
 - `KeyMapper.ahk`：主程序
 - `legacy_actions.ahk`：旧脚本的动作函数（不再单独注册热键）
-- `KeyMapper.ini`：规则配置，`Version=3`
+- `KeyMapper.ini`：规则配置，`Version=4`
 - `KeyMapper.ico`：托盘图标；替换成自己的 `.ico` 后重启即可
 - `README.md`：本说明
 - `selftest.txt`：自检报告
@@ -56,7 +56,7 @@
 
 | 场景 | 输入 | 输出 | 类型 |
 |---|---|---|---|
-| CapsLock 改成右键 | `CapsLock` | `RButton` | `Remap` |
+| CapsLock 改成右键 | `*CapsLock` | `RButton` | `Remap` |
 | 侧键 X1 改成复制 | `XButton1` | `^c` | `Remap` |
 | 中键改成回车 | `MButton` | `{Enter}` | `Remap` |
 | Alt+左键改成滚轮下 | `!Left` | `WheelDown` | `Remap` |
@@ -67,6 +67,8 @@
 | 打开一个路径 | `F3` | `notepad.exe` | `Run` |
 
 支持的鼠标名：`LButton`、`RButton`、`MButton`、`XButton1`、`XButton2`、`WheelUp`、`WheelDown`、`WheelLeft`、`WheelRight`。
+
+`*CapsLock` 前面的 `*` 是通配修饰符：按住 Shift/Ctrl/Alt 再按 CapsLock 也会触发右键映射，不会退回系统原生的“切换大小写”。`#CapsLock` 仍保留为 Win+CapsLock 切换大小写。
 
 ## 类型
 
@@ -96,7 +98,7 @@
 
 | 旧功能 | KeyMapper 实现 |
 |---|---|
-| 全局 CapsLock → 右键 | 全局规则 `CapsLock → RButton` |
+| 全局 CapsLock → 右键 | 全局规则 `*CapsLock → RButton` |
 | Win+CapsLock 切换大小写 | 全局 `Action: ToggleCaps` |
 | Maya / Unreal / RizomUV 的 Alt+左/右键滚轮 | 每个应用两条 `Remap` 规则 |
 | Unreal Ctrl+中键拖动 | Unreal `Action: UnrealMMB` |
@@ -124,7 +126,7 @@
 
 共 53 条，按应用分组：
 
-- `*`：CapsLock → RButton；#CapsLock → 切换 CapsLock
+- `*`：`*CapsLock → RButton`；`#CapsLock → 切换 CapsLock`
 - `maya.exe`：Alt+左/右 → 滚轮下/上
 - `UnrealEditor.exe`：Alt+左/右 → 滚轮下/上；Ctrl+中键拖动
 - `rizomuv.exe`：Alt+左/右 → 滚轮下/上
@@ -151,6 +153,7 @@
 - 隔离端到端：注入 F13，KeyMapper 命中规则并发出 F14，探针成功收到。
 - 旧版 7 条配置可自动迁移到 22 条；配置改为 UTF-8 文本解析，修复了 BOM 和中文乱码问题。
 - 旧版 22 条配置会自动补齐 `game.ahk` 的 31 条 SC2 规则，升级为 53 条。
+- v4 会把旧配置里的 `CapsLock → RButton` 自动改成 `*CapsLock → RButton`，修复 Shift+CapsLock 被系统抢去切换大小写的问题。
 
 ## 自检
 
